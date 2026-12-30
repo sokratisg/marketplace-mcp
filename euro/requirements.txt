@@ -1,0 +1,4 @@
+-r ../requirements.txt
+# Finder imports mcp.server.fastmcp, which was removed in 2.x.
+mcp==1.30.0
+playwright==1.66.1
