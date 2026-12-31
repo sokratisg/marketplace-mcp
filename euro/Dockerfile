@@ -10,8 +10,9 @@ RUN ln -s /dev/null /app/server.log && mkdir /app/.browser-profile
 
 FROM base AS marketplace
 ENV PYTHONPATH=/app/src DISPLAY=:91 FB_HEADLESS=0 XDG_CACHE_HOME=/tmp/cache
-COPY src/*.py src/
-COPY euro/serve.py euro/runner.py euro/test_*.py euro/LICENSE euro/start euro/
+# A private checkout can have mode 0600. The runtime user must read these root-owned files.
+COPY --chmod=u=rwX,go=rX src/*.py src/
+COPY --chmod=u=rwX,go=rX euro/serve.py euro/runner.py euro/test_*.py euro/LICENSE euro/start euro/
 USER 1000:1000
 RUN python -m unittest discover -s euro -v
 CMD ["sh", "euro/start"]
