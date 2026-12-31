@@ -1,4 +1,4 @@
-name: Euro price tests
+name: Marketplace tests
 on:
   pull_request:
   push:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  prices:
+  marketplace:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -20,3 +20,4 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r euro/requirements.txt
       - run: PYTHONPATH=src python -m unittest discover -s euro -v
+      - run: TUNNEL_ID=fixture docker compose -f euro/compose.yaml config --quiet

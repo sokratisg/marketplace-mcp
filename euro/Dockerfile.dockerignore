@@ -1,0 +1,7 @@
+**
+!src/*.py
+!euro/serve.py
+!euro/runner.py
+!euro/test_*.py
+!euro/LICENSE
+!euro/start

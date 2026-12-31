@@ -1,0 +1,77 @@
+name: marketplace-mcp
+x-runtime: &runtime
+  user: "1000:1000"
+  restart: always
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  logging:
+    driver: local
+    options:
+      max-size: "512k"
+      max-file: "2"
+      compress: "true"
+services:
+  marketplace:
+    <<: *runtime
+    build:
+      context: ..
+      dockerfile: euro/Dockerfile
+      target: marketplace
+    platform: linux/arm64
+    hostname: marketplace
+    init: true
+    stop_grace_period: 35s
+    shm_size: 256m
+    pids_limit: 384
+    environment:
+      FB_DEFAULT_CITY: "${FB_DEFAULT_CITY:-athens}"
+      MCP_ALLOWED_HOSTS: marketplace:8000
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=256m,mode=1777
+      - /app/.browser-profile/Default/Cache:rw,nosuid,nodev,size=64m,uid=1000,gid=1000,mode=0700
+    volumes:
+      - ./state/profile:/app/.browser-profile
+    secrets: [local_auth, allowed_subjects]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import http.client as h; c=h.HTTPConnection('127.0.0.1',8000,timeout=4); c.request('GET','/mcp'); assert c.getresponse().status==401"]
+      interval: 60s
+      timeout: 8s
+      start_period: 75s
+      start_interval: 4s
+      retries: 3
+  tunnel:
+    <<: *runtime
+    build:
+      context: ..
+      dockerfile: euro/Dockerfile
+      target: tunnel
+    platform: linux/arm64
+    depends_on:
+      marketplace:
+        condition: service_healthy
+    command:
+      - run
+      - --control-plane.api-key=file:/run/secrets/platform_key
+      - --mcp.server-url=http://marketplace:8000/mcp
+      - "--mcp.extra-headers=Authorization: file:/run/secrets/local_auth"
+      - --mcp.oauth-discovery=disabled
+      - --log.format=json
+      - --log.level=warn
+    environment:
+      CONTROL_PLANE_TUNNEL_ID: ${TUNNEL_ID:?Set the tunnel ID}
+    secrets: [local_auth, platform_key]
+    healthcheck:
+      test: ["CMD", "/tunnel-client", "health", "--port", "8080", "--require-control-plane-poll"]
+      interval: 60s
+      timeout: 10s
+      start_period: 60s
+      start_interval: 6s
+      retries: 3
+secrets:
+  allowed_subjects:
+    file: ./state/allowed_subjects
+  local_auth:
+    file: ./state/local_auth
+  platform_key:
+    file: ./state/platform_key
