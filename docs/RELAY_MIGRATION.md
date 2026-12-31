@@ -97,7 +97,7 @@ handled by the Worker.
   `/authorize` `/token` `/register` `/revoke` endpoints, the metadata documents,
   **and the RFC 9728 `WWW-Authenticate: Bearer resource_metadata="…"` header that
   claude.ai requires** (this exact header is why server-native OAuth works where
-  Cloudflare Access failed — see `src/oauth.py` header + CLAUDE.md "Auth"). You only
+  Cloudflare Access failed — see the `src/oauth.py` header). You only
   supply the human gate.
 - The gate (1:1 with `oauth.py`): `/authorize` → redirect to Google
   (`scope=openid email`, `prompt=select_account`); `/oauth/google/callback` →
@@ -192,9 +192,8 @@ claude.ai with zero Terminal use.
 - **Identity match:** the email a friend uses for Google sign-in **must** equal the
   email you `provision`ed their device token with. Document this; the allowlist
   enforces it.
-- **Update `CLAUDE.md`** after cutover: new architecture diagram, `relay/` files,
-  and demote the cloudflared lessons (#1, #3) to "historical — superseded by the
-  relay". Keep #2 (cold-start pre-warm) and #4/#5 (FB DOM / radius) — still live.
+- Update the relay documentation after cutover. Retain the browser warm-up
+  and the notes on Marketplace parsing and radius filtering.
 - **Don't regress the FB scraping** (`src/server.py`, gazetteer radius filter).
 
 ## Later (optional hardening, not blocking)

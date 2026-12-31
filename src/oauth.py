@@ -8,7 +8,7 @@ claude.ai will only authenticate to a remote MCP server that speaks the MCP
 authorization spec — OAuth 2.1 (authorization-code + PKCE) with Dynamic Client
 Registration. A static bearer token does NOT work: claude.ai's custom-connector
 UI has no field to send a custom header (this is why `MCP_AUTH_TOKEN` can't lock
-down the claude.ai path — see CLAUDE.md). And putting Cloudflare Access in front
+down the claude.ai path). And putting Cloudflare Access in front
 is broken for claude.ai web/mobile (anthropics/claude-ai-mcp#410: Access omits
 the RFC 9728 `WWW-Authenticate` header that claude.ai requires).
 

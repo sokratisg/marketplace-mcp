@@ -53,7 +53,7 @@ Without a gate, anyone who learns your `https://mcp.<domain>/mcp` URL can run
 searches through *your* logged-in Facebook session. The installer can require a
 **Google sign-in** restricted to emails you list. A static token won't do —
 claude.ai's connector sends no custom header — and Cloudflare Access is broken
-for claude.ai web (see CLAUDE.md → "Auth"); brokering Google OAuth in the server
+for claude.ai web. Brokering Google OAuth in the server
 is the path that actually works.
 
 One-time setup in
@@ -203,7 +203,7 @@ live service actually runs with `./finder status`.
 | Google sign-in shows **"redirect_uri_mismatch"** | The redirect URI in the Google Cloud client must be **exactly** `https://<your-host>/oauth/google/callback` (no trailing slash, https, exact host). Fix it in Credentials → your client. |
 | Sign-in says **"this account is not authorized"** | The email isn't in `MCP_ALLOWED_EMAILS`. Add it and `./finder restart` (see "Adding & removing friends"). |
 | Google **"Access blocked: app not verified"** / asks to add test users | Consent screen is still in **Testing**. Set it to **External + Publish to Production** (non-sensitive scopes need no review). |
-| claude.ai connects but **stalls at "Connect"** with no Google popup | Check the 401 from `/mcp` still carries the `WWW-Authenticate … resource_metadata` header (`curl -i https://<host>/mcp` via POST). That header is what claude.ai needs; see CLAUDE.md → "Auth". |
+| claude.ai connects but **stalls at "Connect"** with no Google popup | Check the 401 from `/mcp` still carries the `WWW-Authenticate … resource_metadata` header (`curl -i https://<host>/mcp` via POST). See [the OAuth implementation](../src/oauth.py). |
 | Search returns "login wall" / no results | Session expired → `./finder login`. |
 | `./finder status` shows server DOWN | `./finder logs` to see why; `./finder restart`. |
 | Public endpoint not reachable on first setup | Give DNS ~60s, re-check `./finder status`. Confirm the CNAME exists in Cloudflare. |

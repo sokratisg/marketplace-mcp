@@ -12,7 +12,7 @@ A Durable Object is created per identity (`idFromName(identity)`); it's where
 claude.ai's request meets the Mac's registered WebSocket. Every MCP tool call is a
 single JSON response (the Mac runs `stateless_http` + `json_response`), so the DO
 is a plain request/response proxy with correlation ids — no stream to keep alive,
-and none of cloudflared's QUIC/SSE drops (CLAUDE.md lesson #3).
+and none of cloudflared's QUIC/SSE drops.
 
 ## What's in this step
 

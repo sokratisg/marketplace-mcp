@@ -20,4 +20,14 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r euro/requirements.txt
       - run: PYTHONPATH=src python -m unittest discover -s euro -v
-      - run: TUNNEL_ID=fixture docker compose -f euro/compose.yaml config --quiet
+      - name: Check root Compose profile and secret mounts
+        env:
+          TUNNEL_ID: fixture
+          MARKETPLACE_STATE_DIR: /tmp/marketplace-fixture
+        run: |
+          docker compose config --format json | jq -e '
+            .services.marketplace.volumes[0] as $profile |
+            $profile.source == (env.MARKETPLACE_STATE_DIR + "/profile") and
+            $profile.target == "/app/.browser-profile" and
+            $profile.bind.create_host_path == false and
+            (.secrets | to_entries | all(.value.file == (env.MARKETPLACE_STATE_DIR + "/" + .key)))'

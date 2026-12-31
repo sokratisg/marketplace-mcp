@@ -31,7 +31,11 @@ services:
       - /tmp:rw,nosuid,nodev,size=256m,mode=1777
       - /app/.browser-profile/Default/Cache:rw,nosuid,nodev,size=64m,uid=1000,gid=1000,mode=0700
     volumes:
-      - ./state/profile:/app/.browser-profile
+      - type: bind
+        source: ${MARKETPLACE_STATE_DIR:-./state}/profile
+        target: /app/.browser-profile
+        bind:
+          create_host_path: false
     secrets: [local_auth, allowed_subjects]
     healthcheck:
       test: ["CMD", "python", "-c", "import http.client as h; c=h.HTTPConnection('127.0.0.1',8000,timeout=4); c.request('GET','/mcp'); assert c.getresponse().status==401"]
@@ -70,8 +74,8 @@ services:
       retries: 3
 secrets:
   allowed_subjects:
-    file: ./state/allowed_subjects
+    file: ${MARKETPLACE_STATE_DIR:-./state}/allowed_subjects
   local_auth:
-    file: ./state/local_auth
+    file: ${MARKETPLACE_STATE_DIR:-./state}/local_auth
   platform_key:
-    file: ./state/platform_key
+    file: ${MARKETPLACE_STATE_DIR:-./state}/platform_key

@@ -1,5 +1,9 @@
 # Marketplace Finder — an MCP server that searches marketplaces in your own browser
 
+> This page describes the original Mac setup. For this fork's ChatGPT plugin,
+> see the [Linux ARM64 guide](euro/README.md#private-chatgpt-tunnel-on-linux-arm64)
+> and [routine updates](euro/README.md#updates).
+
 One job: let a remote agent (e.g. **claude.ai**) search online marketplaces for
 an item — anything for sale, not just housing — through **your** logged-in
 browser, running on **your** machine.
@@ -109,7 +113,7 @@ step-by-step (incl. the consent screen) is in **[DEPLOY.md](docs/DEPLOY.md)**:
 
 claude.ai then shows a Google sign-in when you add the connector; only the
 allowlisted account(s) get in. (Cloudflare Access does **not** work here — it
-breaks claude.ai web; see CLAUDE.md → "Auth".)
+breaks claude.ai web. See [the OAuth implementation](src/oauth.py).)
 
 **Sharing with friends:** add their Gmail to `MCP_ALLOWED_EMAILS` in `.finder.env`
 and `./finder restart`, then send them the URL — they add it in their own

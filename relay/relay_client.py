@@ -15,7 +15,7 @@ Why this shape: it reuses the exact FastMCP app (stateless_http + json_response)
 with zero MCP-protocol re-implementation — the relay is a pure request/response
 HTTP-over-WebSocket tunnel, which is only possible *because* every tool call is a
 single JSON response (no SSE stream to keep alive). The whole class of cloudflared
-QUIC/SSE drops (CLAUDE.md lesson #3) simply cannot happen here.
+QUIC/SSE drops simply cannot happen here.
 
 STEP 1 is transport-only: the app exposes a single `echo` tool and identity is a
 stub header. Step 3 swaps the stub for a signed device-JWT; step 4 swaps the echo
@@ -53,7 +53,7 @@ _SKIP_REQ_HEADERS = {"host", "content-length", "connection", "x-relay-identity"}
 
 # ── the MCP app (skeleton: a single echo tool) ─────────────────────────────────
 # DNS-rebinding protection is OFF here on purpose: there is no public host to pin —
-# the Worker terminates claude.ai's TLS/Host and owns that check (CLAUDE.md #1).
+# the Worker terminates claude.ai's TLS/Host and owns that check.
 mcp = FastMCP(
     "marketplace-finder-skeleton",
     json_response=True,
@@ -136,7 +136,7 @@ async def main() -> None:
                         format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     backoff = RECONNECT_MIN
     # Hold the app lifespan + httpx client open across reconnects so the MCP session
-    # manager (and, later, the pre-warmed browser) stays warm — CLAUDE.md lesson #2.
+    # manager (and, later, the pre-warmed browser) stays warm.
     async with app.router.lifespan_context(app):
         transport = httpx.ASGITransport(app=app)
         async with httpx.AsyncClient(transport=transport, base_url="http://relay") as client:

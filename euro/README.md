@@ -55,8 +55,8 @@ require the bearer token. This identifier is client metadata. Keep the
 tunnel private and use [OAuth](https://developers.openai.com/plugins/build/auth)
 if you need independently verified user identity.
 
-From this directory, prepare a **new** installation as the profile owner.
-Keep existing credentials and profiles when upgrading.
+From the `euro/` directory, prepare a **new** installation as the profile
+owner. For an existing installation, skip to [updates](#updates).
 
 ```sh
 umask 077
@@ -64,8 +64,12 @@ mkdir -p state/profile/Default/Cache
 printf 'Bearer %s\n' "$(openssl rand -hex 32)" > state/local_auth
 ```
 
-Set `TUNNEL_ID` in the ignored `.env` file. Optionally set
-`FB_DEFAULT_CITY` there (default `athens`). Create two private files.
+Set `TUNNEL_ID` in the ignored `euro/.env` file. Optionally set
+`FB_DEFAULT_CITY` there (default `athens`). To keep all browser and
+credential files outside Git, set `MARKETPLACE_STATE_DIR` to an absolute
+directory and use it in place of `state/` in every setup step, including
+the commands above. Keep the directory private and owned by UID 1000.
+Create two private files.
 
 * Put the restricted [OpenAI tunnel key](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels)
   with Tunnels Read + Use in `state/platform_key`. Only the tunnel mounts it.
@@ -93,9 +97,27 @@ Select that tunnel in the private ChatGPT app. After an allowlist change,
 run `docker compose up -d --force-recreate --no-deps --wait marketplace`.
 Use `docker compose down` to stop access and retain the profile and secrets.
 
+## Updates
+
+Run these commands from the repository root on the fork's `main` branch.
+The [root Compose file](../compose.yaml) loads the same project, profile
+and credentials as the file in this directory.
+
+```sh
+git pull
+docker compose up -d --build
+```
+
+If Docker requires `sudo`, use `git pull && sudo docker compose up -d --build`.
+Check `docker compose ps` and try a search once both services are healthy.
+Keep `euro/.env` and the state directory intact. Never regenerate credentials
+or launch another Chromium process against a running profile. For a profile
+backup, stop both services before copying the private directory and verify
+the copy before the upgrade. Facebook can still expire a session.
+
 ## License
 
 The [MIT + NO CLAUDE 1.0 license](LICENSE) (LicenseRef-MITNC-1.0) applies
-only to the original files in this directory, the fork README and the test workflow.
-The upstream project is unchanged and supplies no license grant in this
-revision. This license grants no rights to the upstream files.
+to the original files in this directory, the fork README, the test workflow,
+the root Compose file and the new agent guide. The upstream revision supplies
+no license grant. This license grants no rights to upstream files.
